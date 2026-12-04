@@ -39,27 +39,29 @@ Unit and Integration tests are split out to allow optional faster builds.
 Integration tests are higher level tests that will usually integrate or mock with
 other dependencies.
 
-* Linter: `docker compose exec web pipenv run pylint **/*.py`
-* All tests: `docker compose exec web pipenv run pytest`
-* Only mocked tests: `docker compose exec web pipenv run pytest -v -m "not real"`
-* Integration tests: `docker compose exec web pipenv run pytest tests/integration`
-* Unit tests: `docker compose exec web pipenv run pytest tests/unit`
+* Linter: `docker compose exec web uv run pylint **/*.py`
+* All tests: `docker compose exec web uv run pytest`
+* Only mocked tests: `docker compose exec web uv run pytest -v -m "not real"`
+* Integration tests: `docker compose exec web uv run pytest tests/integration`
+* Unit tests: `docker compose exec web uv run pytest tests/unit`
 
 Follow along via [Github Issues](https://github.com/datacite/lupo/issues).
 
 ## Local system development
 
-With pipenv it is simple to configure in a virtualenv for local development.
-This method allows full usage of the native flask development server.
+With [uv](https://docs.astral.sh/uv/) it is simple to configure a virtualenv for
+local development. This method allows full usage of the native flask development server.
 
-### Pipenv
-This project uses Pipenv, full details can be found here https://docs.pipenv.org/en/latest/
+### uv
+Dependencies are declared in `pyproject.toml` and locked in `uv.lock`.
 
 ```
-$ pipenv install
-$ pipenv shell
-$ flask --app viringo run --debug
+$ uv sync
+$ uv run flask --app viringo run --debug
 ```
+
+To add or upgrade a dependency, use `uv add <package>` or
+`uv lock --upgrade-package <package>` and commit the updated `uv.lock`.
 
 Access on: http://localhost:5000/
 

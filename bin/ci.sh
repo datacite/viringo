@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 echo "Installing Test Dependencies"
-pipenv sync --dev
+uv sync --locked
 
 echo "Running Tests"
-pipenv run pytest
+uv run --locked pytest
 
