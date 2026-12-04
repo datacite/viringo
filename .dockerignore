@@ -7,3 +7,5 @@
 **/__pycache__
 # Dev-only Passenger restart marker; must never end up in an image.
 tmp
+# Local uv/virtualenv environment; the image builds its own.
+.venv

@@ -14,4 +14,4 @@ esac
 
 mkdir -p "$(dirname "$RESTART_FILE")"
 touch "$RESTART_FILE"
-pipenv sync --dev
+uv sync --locked --project /home/app/webapp

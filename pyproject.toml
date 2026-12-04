@@ -1,0 +1,30 @@
+[project]
+name = "viringo"
+version = "0.0.0"
+description = "OAI-PMH service for DataCite metadata"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "flask",
+    "requests",
+    "python-dateutil",
+    "lxml",
+    "factory-boy",
+    "json-log-formatter",
+    "sentry-sdk[flask]",
+    "python-dotenv",
+    "oaipmh~=4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pylint",
+    "pytest",
+    "pytest-mock",
+    "termcolor",
+    "pytest-env",
+    "pytest-sugar",
+]
+
+[tool.uv]
+# Viringo is an application, not a library: install its dependencies only.
+package = false

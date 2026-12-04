@@ -2,8 +2,8 @@
 # separately in the repository settings (Dependabot alerts / security updates).
 version: 2
 updates:
-  # Pipfile / Pipfile.lock
-  - package-ecosystem: pip
+  # pyproject.toml / uv.lock
+  - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
@@ -11,7 +11,7 @@ updates:
       python-minor-and-patch:
         update-types: [minor, patch]
 
-  # Base image in the Dockerfile (phusion/passenger-python314)
+  # Images in the Dockerfile (phusion/passenger-python314 and uv)
   - package-ecosystem: docker
     directory: /
     schedule:

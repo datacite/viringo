@@ -1,3 +1,6 @@
+# uv binary, pinned here so Dependabot (docker ecosystem) keeps it up to date.
+FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
+
 FROM phusion/passenger-python314:3.2.4
 LABEL maintainer="support@datacite.org"
 
@@ -50,19 +53,16 @@ RUN echo "apt cache bust: ${APT_CACHE_BUST:-none}" && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# Install pipenv into its own virtualenv so it stays out of the system
-# Python (PEP 668) and out of the application's virtualenv.
-RUN python3 -m venv /opt/pipenv && \
-    /opt/pipenv/bin/pip install --no-cache-dir -U pip pipenv && \
-    ln -s /opt/pipenv/bin/pipenv /usr/local/bin/pipenv
+COPY --from=uv /uv /usr/local/bin/uv
 
-# Application virtualenv. It lives outside /home/app/webapp so that the
-# docker-compose bind mount of the source tree does not hide it. pipenv uses
-# it automatically because VIRTUAL_ENV is set.
+# Application virtualenv, created by uv. It lives outside /home/app/webapp so
+# that the docker-compose bind mount of the source tree does not hide it.
+# uv uses the system Python 3.14 and never downloads its own.
 ENV VIRTUAL_ENV=/home/app/venv \
-    PIPENV_VERBOSITY=-1
+    UV_PROJECT_ENVIRONMENT=/home/app/venv \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_COMPILE_BYTECODE=1
 ENV PATH=$VIRTUAL_ENV/bin:$PATH
-RUN python3 -m venv $VIRTUAL_ENV
 
 # Enable Passenger and Nginx and remove the default site
 # Preserve env variables for nginx
@@ -93,9 +93,9 @@ WORKDIR /home/app/webapp
 
 # Install dependencies from the lockfile first so this layer is cached
 # independently of application source changes.
-COPY Pipfile Pipfile.lock /home/app/webapp/
-RUN pipenv install --deploy && \
-    rm -rf /root/.cache
+# --locked fails the build if uv.lock is out of date with pyproject.toml.
+COPY pyproject.toml uv.lock /home/app/webapp/
+RUN uv sync --locked --no-dev --no-cache
 
 # Copy webapp folder
 COPY . /home/app/webapp/
