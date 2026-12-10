@@ -1,5 +1,5 @@
 # uv binary, pinned here so Dependabot (docker ecosystem) keeps it up to date.
-FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 FROM phusion/passenger-python314:3.2.4
 LABEL maintainer="support@datacite.org"
